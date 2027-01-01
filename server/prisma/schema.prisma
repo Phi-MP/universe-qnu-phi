@@ -17,6 +17,12 @@ model User {
   major           String
   role            String                  @default("STUDENT")
   ucBalance       Int                     @default(0)
+  avatarUrl       String?
+  coverUrl        String?
+  hometown        String?
+  dateOfBirth     String?
+  gender          String?
+  privacySettings String                  @default("{\"showEmail\":true,\"showHometown\":true,\"showDateOfBirth\":false,\"showGender\":true}")
   reputationScore Float                   @default(5.0)
   ratingCount     Int                     @default(0)
   checkinCount    Int                     @default(0)
