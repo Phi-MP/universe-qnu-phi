@@ -147,11 +147,22 @@ export default function LoginPage() {
           </div>
         )}
 
-        <div className="mt-5 text-center text-xs text-slate-500">
-          Chưa có tài khoản?{' '}
-          <Link to="/register" className="font-medium text-blue-800 hover:underline">
-            Đăng ký ngay
+        <div className="mt-5 flex items-center justify-between text-xs text-slate-500">
+          <Link
+            to="/forgot-password"
+            className="font-medium text-blue-800 hover:underline"
+          >
+            Quên mật khẩu?
           </Link>
+          <div>
+            Chưa có tài khoản?{' '}
+            <Link
+              to="/register"
+              className="font-medium text-blue-800 hover:underline"
+            >
+              Đăng ký ngay
+            </Link>
+          </div>
         </div>
       </div>
     </div>

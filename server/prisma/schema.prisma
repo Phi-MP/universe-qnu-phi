@@ -70,6 +70,17 @@ model LedgerEntry {
   user         User     @relation(fields: [userId], references: [id])
 }
 
+model PasswordResetOtp {
+  id        Int      @id @default(autoincrement())
+  email     String
+  otpHash   String
+  attempts  Int      @default(0)
+  verified  Boolean  @default(false)
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
 model ProgramCourse {
   id             Int                     @id @default(autoincrement())
   code           String                  @unique

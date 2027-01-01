@@ -4,10 +4,13 @@ import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import { PrismaClient } from '@prisma/client';
 import { coinService } from './coinService.js';
+import { sendOtpEmail } from './mailService.js';
 
 const prisma = new PrismaClient();
 const BCRYPT_ROUNDS = 10;
 const INITIAL_REGISTER_UC = 250;
+const OTP_EXPIRY_MS = 5 * 60 * 1000;
+const OTP_MAX_ATTEMPTS = 5;
 const BCRYPT_PREFIX_REGEX = /^\$2[aby]\$\d{2}\$/;
 
 const USER_PUBLIC_SELECT = {
@@ -303,4 +306,156 @@ export async function seedAdminAccount() {
     },
     select: USER_PUBLIC_SELECT,
   });
+}
+
+function hashOtpCode(otp) {
+  return crypto.createHash('sha256').update(String(otp)).digest('hex');
+}
+
+export async function requestPasswordOtp(email, { skipEmailSend = false } = {}) {
+  const cleanEmail = email.trim().toLowerCase();
+  const user = await prisma.user.findUnique({
+    where: { email: cleanEmail },
+    select: { id: true, email: true, fullName: true },
+  });
+
+  if (!user) {
+    const err = new Error('Không tìm thấy tài khoản nào gắn với email này.');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const otp = String(crypto.randomInt(100000, 1000000));
+  const otpHash = hashOtpCode(otp);
+  const expiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.passwordResetOtp.updateMany({
+      where: { email: cleanEmail, used: false },
+      data: { used: true },
+    });
+
+    await tx.passwordResetOtp.create({
+      data: {
+        email: cleanEmail,
+        otpHash,
+        expiresAt,
+      },
+    });
+  });
+
+  if (!skipEmailSend) {
+    await sendOtpEmail({ to: user.email, fullName: user.fullName, otp });
+  }
+
+  return { email: cleanEmail, expiresAt };
+}
+
+export async function verifyPasswordOtp({ email, otp }) {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanOtp = String(otp).trim();
+
+  const record = await prisma.passwordResetOtp.findFirst({
+    where: { email: cleanEmail, used: false },
+    orderBy: { id: 'desc' },
+  });
+
+  if (!record) {
+    const err = new Error('Không tìm thấy yêu cầu OTP hợp lệ. Vui lòng gửi lại mã.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (record.expiresAt < new Date()) {
+    const err = new Error('Mã OTP đã hết hạn (quá 5 phút). Vui lòng yêu cầu mã mới.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (record.attempts >= OTP_MAX_ATTEMPTS) {
+    const err = new Error(
+      'Bạn đã nhập sai OTP quá 5 lần. Vui lòng yêu cầu mã OTP mới.'
+    );
+    err.statusCode = 429;
+    throw err;
+  }
+
+  const incomingHash = hashOtpCode(cleanOtp);
+  if (incomingHash !== record.otpHash) {
+    const nextAttempts = record.attempts + 1;
+    await prisma.passwordResetOtp.update({
+      where: { id: record.id },
+      data: {
+        attempts: nextAttempts,
+        ...(nextAttempts >= OTP_MAX_ATTEMPTS ? { used: true } : {}),
+      },
+    });
+
+    const remaining = OTP_MAX_ATTEMPTS - nextAttempts;
+    const err = new Error(
+      remaining > 0
+        ? `Mã OTP không chính xác. Bạn còn ${remaining} lần thử.`
+        : 'Bạn đã nhập sai OTP quá 5 lần. Vui lòng yêu cầu mã OTP mới.'
+    );
+    err.statusCode = remaining > 0 ? 400 : 429;
+    throw err;
+  }
+
+  await prisma.passwordResetOtp.update({
+    where: { id: record.id },
+    data: { verified: true },
+  });
+
+  return { verified: true };
+}
+
+export async function resetPasswordWithOtp({ email, otp, newPassword }) {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanOtp = String(otp).trim();
+
+  const pwError = validatePasswordStrength(newPassword);
+  if (pwError) {
+    const err = new Error(pwError);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const record = await prisma.passwordResetOtp.findFirst({
+    where: { email: cleanEmail, used: false },
+    orderBy: { id: 'desc' },
+  });
+
+  if (!record || record.expiresAt < new Date()) {
+    const err = new Error('Mã OTP không hợp lệ hoặc đã hết hạn.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (record.attempts >= OTP_MAX_ATTEMPTS) {
+    const err = new Error('Mã OTP đã bị khóa do nhập sai quá số lần cho phép.');
+    err.statusCode = 429;
+    throw err;
+  }
+
+  if (hashOtpCode(cleanOtp) !== record.otpHash) {
+    const err = new Error('Mã OTP không chính xác.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({
+      where: { email: cleanEmail },
+      data: { passwordHash },
+    });
+
+    await tx.passwordResetOtp.update({
+      where: { id: record.id },
+      data: { verified: true, used: true },
+    });
+  });
+
+  return { reset: true };
 }
