@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import WalletPage from './pages/WalletPage.jsx';
+import StudentUpdateProfile from './pages/StudentUpdateProfile.jsx';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/wallet" element={<WalletPage />} />
+            <Route path="/profile" element={<StudentUpdateProfile />} />
           </Route>
         </Routes>
       </BrowserRouter>

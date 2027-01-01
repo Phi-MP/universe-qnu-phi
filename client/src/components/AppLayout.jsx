@@ -14,6 +14,7 @@ const PORTAL_MENUS = [
   {
     label: 'Tiện ích Sinh viên',
     items: [
+      { label: 'Hồ sơ cá nhân', to: '/profile' },
       { label: 'Ví xu UC & Sổ cái', to: '/wallet' },
       { label: 'Thông báo & Sự kiện (Sắp ra mắt)', to: '/' },
     ],
