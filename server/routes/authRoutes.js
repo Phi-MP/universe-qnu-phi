@@ -3,6 +3,9 @@ import {
   registerStudent,
   loginWithPassword,
   loginWithGoogle,
+  requestPasswordOtp,
+  verifyPasswordOtp,
+  resetPasswordWithOtp,
 } from '../services/authService.js';
 
 const router = Router();
@@ -110,6 +113,81 @@ router.post('/google-login', async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: 'Đăng nhập Google thành công!',
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/forgot-password', async (req, res, next) => {
+  try {
+    const { email } = req.body || {};
+    if (typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vui lòng nhập địa chỉ email hợp lệ.',
+      });
+    }
+
+    const data = await requestPasswordOtp(email);
+    return res.status(200).json({
+      success: true,
+      message: 'Mã OTP đã được gửi tới email của bạn (hiệu lực 5 phút).',
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/verify-otp', async (req, res, next) => {
+  try {
+    const { email, otp } = req.body || {};
+    if (
+      typeof email !== 'string' ||
+      !EMAIL_REGEX.test(email.trim()) ||
+      typeof otp !== 'string' ||
+      !otp.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vui lòng nhập đầy đủ email và mã OTP.',
+      });
+    }
+
+    const data = await verifyPasswordOtp({ email, otp });
+    return res.status(200).json({
+      success: true,
+      message: 'Xác minh OTP thành công! Vui lòng đặt mật khẩu mới.',
+      data,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post('/reset-password', async (req, res, next) => {
+  try {
+    const { email, otp, newPassword } = req.body || {};
+    if (
+      typeof email !== 'string' ||
+      !EMAIL_REGEX.test(email.trim()) ||
+      typeof otp !== 'string' ||
+      !otp.trim() ||
+      typeof newPassword !== 'string' ||
+      !newPassword
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Vui lòng nhập đầy đủ email, mã OTP và mật khẩu mới.',
+      });
+    }
+
+    const data = await resetPasswordWithOtp({ email, otp, newPassword });
+    return res.status(200).json({
+      success: true,
+      message: 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay.',
       data,
     });
   } catch (error) {
