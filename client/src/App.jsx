@@ -9,6 +9,7 @@ import WalletPage from './pages/WalletPage.jsx';
 import StudentUpdateProfile from './pages/StudentUpdateProfile.jsx';
 import StudentProgram from './pages/StudentProgram.jsx';
 import StudentProgress from './pages/StudentProgress.jsx';
+import CheckinReputationPage from './pages/CheckinReputationPage.jsx';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
             <Route path="/profile" element={<StudentUpdateProfile />} />
             <Route path="/program" element={<StudentProgram />} />
             <Route path="/progress" element={<StudentProgress />} />
+            <Route path="/reputation" element={<CheckinReputationPage />} />
           </Route>
         </Routes>
       </BrowserRouter>
