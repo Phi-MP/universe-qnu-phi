@@ -7,8 +7,9 @@ const PORTAL_MENUS = [
     label: 'Học vụ & Đào tạo',
     items: [
       { label: 'Trang chủ cổng thông tin', to: '/' },
+      { label: 'Chương trình đào tạo (HK 1–8)', to: '/program' },
+      { label: 'Tiến độ 4 khối kiến thức', to: '/progress' },
       { label: 'Thời khóa biểu (Sắp ra mắt)', to: '/' },
-      { label: 'Đăng ký học phần (Sắp ra mắt)', to: '/' },
     ],
   },
   {
