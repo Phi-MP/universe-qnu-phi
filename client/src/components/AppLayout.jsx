@@ -7,13 +7,15 @@ const PORTAL_MENUS = [
     label: 'Học vụ & Đào tạo',
     items: [
       { label: 'Trang chủ cổng thông tin', to: '/' },
+      { label: 'Chương trình đào tạo (HK 1–8)', to: '/program' },
+      { label: 'Tiến độ 4 khối kiến thức', to: '/progress' },
       { label: 'Thời khóa biểu (Sắp ra mắt)', to: '/' },
-      { label: 'Đăng ký học phần (Sắp ra mắt)', to: '/' },
     ],
   },
   {
     label: 'Tiện ích Sinh viên',
     items: [
+      { label: 'Hồ sơ cá nhân', to: '/profile' },
       { label: 'Ví xu UC & Sổ cái', to: '/wallet' },
       { label: 'Thông báo & Sự kiện (Sắp ra mắt)', to: '/' },
     ],
