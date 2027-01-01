@@ -7,6 +7,7 @@ import healthRoutes from './routes/healthRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import transactionRoutes from './routes/transactionRoutes.js';
 import coinRoutes from './routes/coinRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 import { seedAdminAccount } from './services/authService.js';
 import {
   notFoundHandler,
@@ -39,6 +40,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/coin', coinRoutes);
+app.use('/api/users', userRoutes);
 
 io.on('connection', (socket) => {
   socket.emit('system:welcome', {

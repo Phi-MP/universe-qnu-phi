@@ -15,11 +15,39 @@ model User {
   passwordHash  String
   fullName      String
   major         String
-  role          String        @default("STUDENT")
-  ucBalance     Int           @default(0)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  ledgerEntries LedgerEntry[]
+  role            String           @default("STUDENT")
+  ucBalance       Int              @default(0)
+  reputationScore Float            @default(5.0)
+  ratingCount     Int              @default(0)
+  checkinCount    Int              @default(0)
+  lastCheckinAt   DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  ledgerEntries   LedgerEntry[]
+  checkins        CampusCheckin[]
+  ratingsGiven    UserRating[]     @relation("RatingsGiven")
+  ratingsReceived UserRating[]     @relation("RatingsReceived")
+}
+
+model CampusCheckin {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  latitude       Float
+  longitude      Float
+  distanceMeters Float
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id])
+}
+
+model UserRating {
+  id           Int      @id @default(autoincrement())
+  raterId      Int
+  targetUserId Int
+  score        Int
+  comment      String?
+  createdAt    DateTime @default(now())
+  rater        User     @relation("RatingsGiven", fields: [raterId], references: [id])
+  targetUser   User     @relation("RatingsReceived", fields: [targetUserId], references: [id])
 }
 
 model LedgerEntry {
