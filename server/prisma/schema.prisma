@@ -8,25 +8,32 @@ datasource db {
 }
 
 model User {
-  id            Int           @id @default(autoincrement())
-  username      String        @unique
-  email         String        @unique
-  googleId      String?       @unique
-  passwordHash  String
-  fullName      String
-  major         String
-  role            String           @default("STUDENT")
-  ucBalance       Int              @default(0)
-  reputationScore Float            @default(5.0)
-  ratingCount     Int              @default(0)
-  checkinCount    Int              @default(0)
+  id              Int                     @id @default(autoincrement())
+  username        String                  @unique
+  email           String                  @unique
+  googleId        String?                 @unique
+  passwordHash    String
+  fullName        String
+  major           String
+  role            String                  @default("STUDENT")
+  ucBalance       Int                     @default(0)
+  avatarUrl       String?
+  coverUrl        String?
+  hometown        String?
+  dateOfBirth     String?
+  gender          String?
+  privacySettings String                  @default("{\"showEmail\":true,\"showHometown\":true,\"showDateOfBirth\":false,\"showGender\":true}")
+  reputationScore Float                   @default(5.0)
+  ratingCount     Int                     @default(0)
+  checkinCount    Int                     @default(0)
   lastCheckinAt   DateTime?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
   ledgerEntries   LedgerEntry[]
   checkins        CampusCheckin[]
-  ratingsGiven    UserRating[]     @relation("RatingsGiven")
-  ratingsReceived UserRating[]     @relation("RatingsReceived")
+  ratingsGiven    UserRating[]            @relation("RatingsGiven")
+  ratingsReceived UserRating[]            @relation("RatingsReceived")
+  courseProgress  StudentCourseProgress[]
 }
 
 model CampusCheckin {
@@ -61,4 +68,29 @@ model LedgerEntry {
   hash         String   @unique
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id])
+}
+
+model ProgramCourse {
+  id             Int                     @id @default(autoincrement())
+  code           String                  @unique
+  name           String
+  credits        Int
+  major          String
+  semester       Int
+  category       String
+  knowledgeBlock String
+  isSample       Boolean                 @default(true)
+  progress       StudentCourseProgress[]
+}
+
+model StudentCourseProgress {
+  id       Int           @id @default(autoincrement())
+  userId   Int
+  courseId Int
+  status   String        @default("NOT_STARTED")
+  grade    Float?
+  user     User          @relation(fields: [userId], references: [id])
+  course   ProgramCourse @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
 }

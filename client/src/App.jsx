@@ -5,6 +5,9 @@ import HomePage from './pages/HomePage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import WalletPage from './pages/WalletPage.jsx';
+import StudentUpdateProfile from './pages/StudentUpdateProfile.jsx';
+import StudentProgram from './pages/StudentProgram.jsx';
+import StudentProgress from './pages/StudentProgress.jsx';
 import CheckinReputationPage from './pages/CheckinReputationPage.jsx';
 
 export default function App() {
@@ -17,6 +20,9 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/wallet" element={<WalletPage />} />
+            <Route path="/profile" element={<StudentUpdateProfile />} />
+            <Route path="/program" element={<StudentProgram />} />
+            <Route path="/progress" element={<StudentProgress />} />
             <Route path="/reputation" element={<CheckinReputationPage />} />
           </Route>
         </Routes>

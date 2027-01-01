@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import http from 'node:http';
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { Server } from 'socket.io';
@@ -8,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import transactionRoutes from './routes/transactionRoutes.js';
 import coinRoutes from './routes/coinRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import studentRoutes from './routes/studentRoutes.js';
 import { seedAdminAccount } from './services/authService.js';
 import {
   notFoundHandler,
@@ -35,12 +37,14 @@ app.use(
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.resolve('uploads')));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/coin', coinRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/student', studentRoutes);
 
 io.on('connection', (socket) => {
   socket.emit('system:welcome', {
